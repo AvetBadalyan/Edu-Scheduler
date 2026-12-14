@@ -55,7 +55,11 @@ roomsRouter.post('/', async (req: AuthRequest, res, next) => {
 				code: 'VALIDATION_ERROR',
 				message: 'Capacity must be between 1 and 500.',
 			})
-
+		// Ensure the caller owns the university they're attaching this entity to.
+		if (universityId) {
+			const uni = await getOwnedUniversity(universityId, req.userId!)
+			if (!uni) return res.status(403).json({ code: 'FORBIDDEN', message: 'Access denied.' })
+		}
 		const repo = AppDataSource.getRepository(Room)
 		const room = repo.create({
 			number,

@@ -204,8 +204,8 @@ function LecturerCard({ lecturer, index, onEdit, onDelete }: LecturerCardProps) 
 				{/* Overlay on hover */}
 				<div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-				{/* Hover actions — float up from bottom */}
-				<div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 p-3 translate-y-full transition-transform duration-300 group-hover:translate-y-0">
+				{/* Hover / focus-within actions — float up from bottom */}
+				<div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 p-3 translate-y-full transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">
 					{onEdit && (
 						<button
 							onClick={() => onEdit(lecturer)}

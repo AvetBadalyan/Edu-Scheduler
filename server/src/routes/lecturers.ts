@@ -62,7 +62,11 @@ lecturersRouter.post('/', async (req: AuthRequest, res, next) => {
 				code: 'VALIDATION_ERROR',
 				message: 'At least one specialty is required.',
 			})
-
+		// Ensure the caller owns the university they're attaching this entity to.
+		if (universityId) {
+			const uni = await getOwnedUniversity(universityId, req.userId!)
+			if (!uni) return res.status(403).json({ code: 'FORBIDDEN', message: 'Access denied.' })
+		}
 		const repo = AppDataSource.getRepository(Lecturer)
 		const lecturer = repo.create({
 			name,

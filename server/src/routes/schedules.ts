@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { AppDataSource } from '../data-source'
 import { Schedule } from '../entities'
 import { AuthRequest, requireAuth } from '../middleware/supabaseAuth'
+import { getOwnedUniversity } from '../utils/authHelpers'
 
 export const schedulesRouter = Router()
 schedulesRouter.use(requireAuth)
@@ -65,7 +66,11 @@ schedulesRouter.post('/', async (req: AuthRequest, res, next) => {
 			return res
 				.status(400)
 				.json({ code: 'VALIDATION_ERROR', message: 'Schedule name is required.' })
-
+		// Ensure the caller owns the university they're attaching this schedule to.
+		if (universityId) {
+			const uni = await getOwnedUniversity(universityId, req.userId!)
+			if (!uni) return res.status(403).json({ code: 'FORBIDDEN', message: 'Access denied.' })
+		}
 		const repo = AppDataSource.getRepository(Schedule)
 		const schedule = repo.create({
 			name,

@@ -59,7 +59,11 @@ facultiesRouter.post('/', async (req: AuthRequest, res, next) => {
 				code: 'VALIDATION_ERROR',
 				message: 'Syllabus must have at least one entry.',
 			})
-
+		// Ensure the caller owns the university they're attaching this entity to.
+		if (universityId) {
+			const uni = await getOwnedUniversity(universityId, req.userId!)
+			if (!uni) return res.status(403).json({ code: 'FORBIDDEN', message: 'Access denied.' })
+		}
 		const repo = AppDataSource.getRepository(Faculty)
 		const faculty = repo.create({
 			name,
